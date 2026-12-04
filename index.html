@@ -84,6 +84,11 @@ a{color:inherit;text-decoration:none}
 .inputrow input{flex:1;background:var(--card);border:1px solid var(--line);color:#fff;padding:13px 14px;border-radius:12px;font-size:14px;outline:none;min-height:48px}
 .inputrow input:focus{border-color:var(--orange)}
 .inputrow button{background:linear-gradient(135deg,#FF8F00,#FF6B00);border:none;color:#fff;width:50px;border-radius:12px;font-size:20px;cursor:pointer}
+.inputrow .mic{background:var(--card2);border:1px solid var(--line);color:#fff}
+.inputrow .mic.rec{background:linear-gradient(135deg,#FF8F00,#FF6B00);border-color:var(--orange);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,0,.5)}50%{box-shadow:0 0 0 9px rgba(255,107,0,0)}}
+.voicetoggle{background:var(--card2);border:1px solid var(--line);color:var(--soft);width:40px;height:40px;border-radius:11px;font-size:17px;cursor:pointer;margin-left:auto;flex:0 0 40px}
+.voicetoggle.on{color:var(--orange);border-color:var(--orange);background:rgba(255,107,0,.12)}
 .typing{font-size:12px;color:var(--muted);padding:0 16px 8px}
 .formcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 16px 14px;padding:17px;box-shadow:var(--shadow)}
 .formcard h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
@@ -234,7 +239,7 @@ body.watch .ql p{display:none}
   <div class="chatbox">
     <div class="chat-head"><div class="avatar">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-    </div><div><h3>Agent ElecPro IA</h3><p><span class="dot"></span> En ligne — répond en secondes</p></div></div>
+    </div><div><h3>Agent ElecPro IA</h3><p><span class="dot"></span> En ligne — répond en secondes</p></div><button class="voicetoggle" id="voiceToggle" onclick="toggleVoice()" title="Lecture vocale des réponses">🔈</button></div>
     <div class="messages" id="messages">
       <div class="msg bot">Bonjour 👋 Je suis votre assistant technique.
 
@@ -248,7 +253,7 @@ Je peux vous aider sur :
 Que souhaitez-vous calculer ou vérifier ?</div>
     </div>
     <div class="chips" id="chips"></div>
-    <div class="inputrow"><input id="chatInput" placeholder="Ex: section câble pour 32A en triphasé..." onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div>
+    <div class="inputrow"><button class="mic" id="micBtn" onclick="startVoice()" title="Parler — question vocale">🎙️</button><input id="chatInput" placeholder="Ex: section câble 32A… ou tapez 🎙️ pour parler" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div>
   </div>
   <div class="typing" id="typing"></div>
   <div class="footer">L'IA fournit des réponses techniques sur les normes en vigueur. Vérifiez toujours le texte officiel AFNOR et les prescriptions de votre entreprise.</div>
@@ -729,7 +734,15 @@ function refreshIaBadge(){const k=localStorage.getItem('elecpro_apikey');const p
  else{document.getElementById('iaMode').textContent='Mode local';document.getElementById('iaInfo').className='alert alert-b';document.getElementById('iaInfo').innerHTML='<span class="ai">🔌</span><div>IA locale intégrée (hors-ligne). Pour des réponses illimitées, branchez une clé API dans <b>⚙️ Réglages</b>.</div>';}}
 const SYS="Vous êtes ElecPro, assistant IA expert en électricité industrielle, maintenance et électricité domestique. Vous maîtrisez les normes françaises NFC 15-100, NFC 18-510, NFC 18-550. Répondez en français, de façon concise, technique et pratique, en citant les références de normes pertinentes. Si la question est dangereuse, rappeler les règles de sécurité NFC 18-510.";
 async function callAI(q){const key=localStorage.getItem('elecpro_apikey');const prov=localStorage.getItem('elecpro_provider')||'openai';if(!key)return null;try{if(prov==='openai'){const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:SYS},{role:'user',content:q}],max_tokens:700,temperature:0.3})});if(!r.ok)return null;const d=await r.json();return d.choices?d.choices[0].message.content:null;}else{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:SYS+'\n\nQuestion : '+q}]}]})});if(!r.ok)return null;const d=await r.json();return d.candidates&&d.candidates[0]?d.candidates[0].content.parts[0].text:null;}}catch(e){return null;}}
-async function sendMsg(){const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt)return;const box=document.getElementById('messages');box.innerHTML+=`<div class="msg user">${txt}</div>`;inp.value='';box.scrollTop=box.scrollHeight;document.getElementById('typing').textContent='🤖 ElecPro réfléchit...';const api=await callAI(txt);document.getElementById('typing').textContent='';if(api){box.innerHTML+=`<div class="msg bot">${api.replace(/</g,'&lt;')}</div>`;}else{const note=localStorage.getItem('elecpro_apikey')?'<br><span style="font-size:12px;color:var(--muted)">⚠️ Réponse IA locale (l\'API n\'a pas répondu — vérifiez la clé dans ⚙️).</span>':'';box.innerHTML+=`<div class="msg bot">${findAnswer(txt)}${note}</div>`;}box.scrollTop=box.scrollHeight;}
+async function sendMsg(){const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt)return;const box=document.getElementById('messages');box.innerHTML+=`<div class="msg user">${txt}</div>`;inp.value='';box.scrollTop=box.scrollHeight;document.getElementById('typing').textContent='🤖 ElecPro réfléchit...';const api=await callAI(txt);document.getElementById('typing').textContent='';let reply;if(api){reply=api.replace(/</g,'&lt;');box.innerHTML+=`<div class="msg bot">${reply}</div>`;}else{const note=localStorage.getItem('elecpro_apikey')?'<br><span style="font-size:12px;color:var(--muted)">⚠️ Réponse IA locale (l\'API n\'a pas répondu — vérifiez la clé dans ⚙️).</span>':'';reply=findAnswer(txt);box.innerHTML+=`<div class="msg bot">${reply}${note}</div>`;}box.scrollTop=box.scrollHeight;if(voiceOn)speak(reply);}
+/* ===== VOIX : micro (reconnaissance fr-FR) + lecture des réponses (TTS) ===== */
+let voiceOn=false,recog=null,recording=false;
+try{voiceOn=localStorage.getItem('elecpro_voice')==='1';}catch(e){}
+function syncVoiceBtn(){const b=document.getElementById('voiceToggle');if(!b)return;b.textContent=voiceOn?'🔊':'🔈';b.classList.toggle('on',voiceOn);}
+function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('elecpro_voice',voiceOn?'1':'0');}catch(e){}syncVoiceBtn();if(voiceOn){speak('Voix activée. Je lis désormais mes réponses à haute voix.');}else if(window.speechSynthesis){speechSynthesis.cancel();}}
+function speak(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const clean=String(t).replace(/<[^>]+>/g,' ').replace(/[•→✓✔]/g,' ').replace(/\s+/g,' ').trim().slice(0,700);const u=new SpeechSynthesisUtterance(clean);u.lang='fr-FR';u.rate=1.05;const fr=(speechSynthesis.getVoices()||[]).find(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));if(fr)u.voice=fr;speechSynthesis.speak(u);}catch(e){}}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La reconnaissance vocale nécessite Chrome (Android) ou un navigateur compatible.');return;}if(recording&&recog){recog.stop();return;}try{recog=new SR();recog.lang='fr-FR';recog.interimResults=true;recog.maxAlternatives=1;recog.continuous=false;const btn=document.getElementById('micBtn');const inp=document.getElementById('chatInput');recog.onstart=()=>{recording=true;btn.classList.add('rec');inp.placeholder='🎤 Je vous écoute… parlez';};recog.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;inp.value=txt;};recog.onerror=e=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(e.error==='not-allowed')alert('Micro refusé : autorisez le micro pour Chrome dans les paramètres du téléphone.');else if(e.error==='no-speech')alert('Je n\'ai rien entendu — réessayez en parlant clairement.');};recog.onend=()=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(inp.value.trim())sendMsg();};recog.start();}catch(e){alert('Micro indisponible sur ce navigateur.');}}
+try{if(window.speechSynthesis)speechSynthesis.getVoices();syncVoiceBtn();}catch(e){}
 async function testApi(){const s=document.getElementById('sStatus');s.style.display='block';s.className='result';if(!localStorage.getItem('elecpro_apikey')){s.innerHTML='⚠️ Aucune clé définie. Enregistrez une clé d\'abord.';return;}s.innerHTML='⏳ Test en cours...';const r=await callAI('Réponds simplement : OK');if(r){s.innerHTML='✅ Connexion réussie à l\'API '+(localStorage.getItem('elecpro_provider')==='openai'?'OpenAI':'Gemini')+'.<br><span style="font-size:12px;color:var(--muted)">« '+r.replace(/</g,'&lt;').slice(0,80)+' »</span>';}else{s.innerHTML='❌ Échec de la connexion. Vérifiez la clé et le fournisseur sélectionnés.';}}
 
 /* ===== DEVIS ===== */
