@@ -87,6 +87,18 @@ body.watch .msg{font-size:15.5px;max-width:94%;line-height:1.6}
 body.watch .chatbox{height:80vh;max-height:80vh}
 body.watch .voice-cta{min-height:66px;font-size:18px}
 body.watch .hero-btns .btn{min-height:58px}
+details.course{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+details.course summary{padding:15px 16px;font-weight:800;font-size:14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.course summary::after{content:'\25BE';color:var(--orange);font-size:16px}
+details.course[open] summary::after{content:'\25B4'}
+.course-body{padding:4px 16px 16px;font-size:13px;line-height:1.65;color:var(--soft);border-top:1px solid var(--line)}
+.course-body h5{color:var(--orange);margin:14px 0 6px;font-size:13.5px}
+.course-body ul{margin:4px 0 10px;padding-left:18px}
+.course-body li{margin:3px 0}
+.course-body b{color:#fff}
+.astuces{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:6px}
+.atip{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:12px;padding:12px 13px;font-size:12.8px;line-height:1.55}
+.atip b{color:var(--yellow);display:block;margin-bottom:4px;font-size:13px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-top:1px solid var(--line)}
 .chip{white-space:nowrap;background:var(--card2);border:1px solid var(--line);padding:8px 13px;border-radius:20px;font-size:12px;cursor:pointer;color:var(--soft);font-weight:600}
 .chip:active{background:rgba(255,107,0,.15)}
@@ -300,6 +312,30 @@ Que souhaitez-vous calculer ou vérifier ?</div>
     <p style="font-size:11.5px;color:var(--muted);margin-top:8px">Limites NFC 15-100 : 3% éclairage, 5% autres usages.</p>
   </div>
   <div class="formcard">
+    <h3>④ Calibre disjoncteur &amp; protection</h3>
+    <div class="field"><label>Puissance (kW)</label><input type="number" id="bKW" value="11"></div>
+    <div class="field"><label>Tension</label><select id="bU"><option value="400">400V triphasé</option><option value="230">230V monophasé</option></select></div>
+    <div class="field"><label>cos φ</label><input type="number" step="0.01" id="bCos" value="0.85"></div>
+    <div class="field"><label>Usage</label><select id="bUse"><option value="general">Circuit général / prises</option><option value="eclairage">Éclairage</option><option value="moteur">Moteur / machine</option><option value="sdb">Salle de bain / humide</option></select></div>
+    <button class="btn-orange" onclick="calcBreaker()">Calculer le calibre</button>
+    <div class="result" id="resBreak">Résultat : —</div>
+  </div>
+  <div class="formcard">
+    <h3>⑤ Éclairage — points &amp; puissance</h3>
+    <div class="field"><label>Surface (m²)</label><input type="number" id="lS" value="30"></div>
+    <div class="field"><label>Puissance par point (W)</label><input type="number" id="lW" value="10"></div>
+    <div class="field"><label>Type de local</label><select id="lLoc"><option value="hab">Habitation (1 pt / 6 m²)</option><option value="bureau">Bureau (1 pt / 8 m²)</option><option value="indus">Atelier (1 pt / 10 m²)</option></select></div>
+    <button class="btn-orange" onclick="calcLight()">Calculer l'éclairage</button>
+    <div class="result" id="resLight">Résultat : —</div>
+  </div>
+  <div class="formcard">
+    <h3>⑥ Section du conducteur de terre (Se)</h3>
+    <div class="field"><label>Section de phase Sp (mm²)</label><select id="tSp"><option>2.5</option><option>4</option><option>6</option><option>10</option><option selected>16</option><option>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option></select></div>
+    <button class="btn-orange" onclick="calcEarth()">Calculer Se</button>
+    <div class="result" id="resEarth">Résultat : —</div>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:8px">Règle NFC 15-100 §542 : Sp ≤ 16 → Se ≥ Sp/2 · 16 &lt; Sp ≤ 35 → Se ≥ 16 mm² · Sp &gt; 35 → Se ≥ Sp/2.</p>
+  </div>
+  <div class="formcard">
     <h3>📊 Intensités admissibles (Cu, PVC)</h3>
     <table><tr><th>Section</th><th>B1</th><th>B2</th><th>C</th></tr>
     <tr><td>1,5 mm²</td><td>13,5</td><td>13</td><td>15</td></tr>
@@ -320,6 +356,134 @@ Que souhaitez-vous calculer ou vérifier ?</div>
   <div class="sec"><h2>📘 Normes & fiches techniques</h2></div>
   <input class="search" id="searchNorm" placeholder="🔍 Rechercher : DDR, terre, habilitation, section..." oninput="renderNorms()">
   <div id="normList"></div>
+
+<div class="sec" style="margin-top:20px"><h2>🎓 Cours complet des normes</h2></div>
+
+<details class="course"><summary>NFC 15-100 — Cours complet (8 chapitres)</summary><div class="course-body">
+<h5>1. Domaine &amp; généralités</h5>
+<ul><li>Domaine : BT (≤ 1000 V AC / 1500 V DC), installations fixes.</li>
+<li>Principes : protection des personnes (directe/indirecte), protection des biens, continuité de service.</li>
+<li>Documents : schéma unifilaire, schéma de câblage, tableau, notices.</li></ul>
+<h5>2. Choix des conducteurs &amp; sections (§52)</h5>
+<ul><li><b>Section ≥ Iz</b> (admissible) ET <b>≥ Im</b> (mise en service).</li>
+<li>Tableau 52C (Cu PVC, pose C) : 1,5→15 A · 2,5→21 A · 4→28 A · 6→36 A · 10→50 A · 16→66 A · 25→84 A.</li>
+<li>Facteurs : pose B1/B2/C, température, groupement, Cu/Alu.</li>
+<li><b>Chute de tension §525</b> : ΔU = ρ·L·I/S (×2 mono, ×√3 tri), ρ Cu = 0,022. Limites : <b>3 % éclairage, 5 % autres</b>.</li>
+<li>Couleurs : BLEU = neutre, VERT-JAUNE = terre.</li></ul>
+<h5>3. Protection contre les surintensités (§43)</h5>
+<ul><li><b>In ≤ Iz</b> et pouvoir de coupure ≥ Ik présumé.</li>
+<li>Courbes : <b>B</b> (domestique/éclairage), <b>C</b> (général), <b>D</b> (moteurs, pointes).</li>
+<li>Fusibles gG (général) / aM (moteurs). Sélectivité par calibres ou courbes.</li>
+<li>Sections min : 1,5 mm² éclairage, 2,5 mm² prises (sauf dérogations).</li></ul>
+<h5>4. Protection différentielle (§411 / §413 / §531)</h5>
+<ul><li><b>DDR 30 mA obligatoire</b> : prises ≤ 32 A, circuits spécialisés, humide, salle de bain, extérieur, chaufferie, PV.</li>
+<li>Types : <b>AC</b> (courant usuel), <b>A</b> (plaque, lave-linge, VE), <b>F</b> (LED, informatique), <b>B</b> (instafréquences).</li>
+<li>Test mensuel du bouton test. Sélectivité : différentiel 30/100 mA amont + 30 mA aval.</li></ul>
+<h5>5. Terre &amp; liaison équipotentielle (§542 / §543)</h5>
+<ul><li>Réseau TT : <b>Rp ≤ 100 Ω</b> (recommandé 50 Ω ; industriel sensible 20 Ω) avec U ≤ 50 V.</li>
+<li>Conducteur de terre Se selon Sp → voir calculateur ⑥.</li>
+<li>Liaison équipotentielle <b>principale</b> : tous les conducteurs + PE.</li>
+<li><b>Supplémentaire obligatoire salle de bain</b> : 2,5 mm² Cu + barre 10×2 mm.</li>
+<li>Continuité : résistance de liaison mesurée (≤ 1 Ω typique).</li></ul>
+<h5>6. Salles de bain — volumes (§701)</h5>
+<ul><li><b>V0</b> (baignoire/douche) : IPX7, <b>TBTS 12 V</b> uniquement (rasoir).</li>
+<li><b>V1</b> : 0,60 m autour/au-dessus — IPX4 min (IPX5 si jet).</li>
+<li><b>V2</b> : 2,20 m (ou 1,20 m latéralement) — IPX4 si jet.</li>
+<li>Interdits en V0/V1 : prises, interrupteurs, chauffage. DDR 30 mA + liaison supp. obligatoires.</li></ul>
+<h5>7. Éclairage &amp; prises (§411 / §715)</h5>
+<ul><li>Éclairage : ≥ 1,5 mm², disj ≤ 16 A, ~1 point / 5-6 m² (habitation).</li>
+<li>Prises : 2,5 mm² / 20 A max par circuit, ≤ 8 prises, 1 prise 16 A par pièce de vie.</li>
+<li>Spécialisés : plaque 2,5 mm²/32 A dédié, lave-linge, four, congélateur, VE.</li>
+<li>IP : 20 intérieur · 44 extérieur · 65 jardin · IPX7 en V0.</li></ul>
+<h5>8. Locations &amp; tableau</h5>
+<ul><li>Branchement, DDR général, répartition étiquetée, schéma à jour.</li>
+<li>Arrêté 26 oct. 1978 : installation en bon état, sécurité des personnes garantie.</li>
+<li>Test différentiel annuel minimum (usager mensuel).</li></ul>
+</div></details>
+
+<details class="course"><summary>NFC 18-510 — Cours complet (habilitation, consignation, TST)</summary><div class="course-body">
+<h5>1. Principes généraux</h5>
+<ul><li>Protéger l'électricien <b>et</b> les tiers (arc électrique, brûlure, chute…).</li>
+<li><b>Autonomie</b> : jamais seul face au risque — surveillance ou binôme.</li>
+<li>Le travail sous tension est <b>l'exception</b> : toujours préférer la consignation.</li></ul>
+<h5>2. Habilitations — tableau</h5>
+<ul><li><b>H0</b> : non-électricien (zones DCL uniquement).</li>
+<li><b>H0V1</b> : intervention simple BT · <b>H0V2</b> : composants BT.</li>
+<li><b>H1</b> : exécution BT · <b>H2</b> : exécution BT composants.</li>
+<li><b>H1V / H2V</b> : ouvrages sous tension BT (exception, moyens dédiés).</li>
+<li><b>H2E</b> : exécution &amp; essais BT · <b>HB</b> : consignation BT · <b>HC</b> : chef de travaux.</li>
+<li><b>HT</b> : hautes tensions. Anciens codes : B0L, B0V, B1, B2.</li>
+<li>Formation + examen, <b>validité 5 ans max</b>, port du titre obligatoire.</li></ul>
+<h5>3. Consignation — les 5 étapes</h5>
+<ul><li><b>1 Séparer</b> : ouvrir tous les points de coupure — chercher les <b>sources multiples</b> (groupe, onduleur, batterie, PV !).</li>
+<li><b>2 Condamner</b> : cadenas/dispositif + étiquette au nom de celui qui condamne.</li>
+<li><b>3 Identifier</b> : chaque appareil ouvré porte l'étiquette du condamneur.</li>
+<li><b>4 VAT</b> : absence de tension sur chaque actif — vérifier le VAT <b>sur source connue avant ET après</b>.</li>
+<li><b>5 Terre + court-circuit</b> (HT) + balisage de la zone.</li>
+<li>Déconsignation dans l'ordre inverse, par le qualifié (HB en BT).</li></ul>
+<h5>4. VAT — règles d'or</h5>
+<ul><li>Séquence : <b>tester l'appareil sur source connue → mesurer → retester sur source connue</b>.</li>
+<li>Les 3 contacts : T1 test, T2 terre, T3 toucher.</li>
+<li>En HT : un seul VAT ne suffit jamais — moyens complémentaires obligatoires.</li></ul>
+<h5>5. Distances &amp; zones</h5>
+<ul><li><b>Zone d'investigation limitée</b> : accès par point identifié, pas de personne seule.</li>
+<li><b>Zone de danger</b> : balisée, accès aux habilités uniquement.</li>
+<li><b>TST interdite</b> : sauf méthode dédiée + formation spécifique.</li>
+<li>Distances doigts/hout selon domaine BT/HTA/HTB → tableaux norme.</li></ul>
+<h5>6. EPI</h5>
+<ul><li>BT : gants isolés + sous-gants, écran facial, chaussures/surrchaussures, casque, tapis.</li>
+<li>HT : gants classe dédiée, écran anti-UV, vêtement ignifugé arc, perche isolée.</li>
+<li>Contrôle : test des gants (12 mois), inspection visuelle avant chaque usage.</li></ul>
+<h5>7. Analyse de risques &amp; documents</h5>
+<ul><li>Analyse avant opération : électrique + mécanique + chute + incendie + tiers.</li>
+<li>PPG (procédure générale), <b>permis de travail</b> (feu, hauteur, espace confiné, TST), fiche d'intervention.</li>
+<li>Briefing équipe, consignation annoncée, registre tenu à jour.</li></ul>
+<h5>8. Travail sous tension</h5>
+<ul><li>Interdit sauf : impossibilité de consigner démontrée + méthode validée + habilitation V + EPI adaptés.</li>
+<li>Méthodes BT : isolation des parties actives, éloignement, garde-fou (combinables).</li>
+<li>Toujours en binôme + moyens de secours sur place.</li></ul>
+</div></details>
+
+<details class="course"><summary>NFC 18-550 — Maintenance &amp; vérifications périodiques</summary><div class="course-body">
+<h5>1. Stratégies</h5>
+<ul><li><b>Préventive</b> : planifiée (calendrier + GMAO) — prévient la panne.</li>
+<li><b>Prédictive</b> : mesures en service (thermographie IR, vibration, DP).</li>
+<li><b>Curative</b> : après défaillance — diagnostic, réparation, remise en service.</li></ul>
+<h5>2. Vérifications périodiques</h5>
+<ul><li><b>Continuité de terre</b> : liaison, bornes, piquets — mesure + resserrage au couple.</li>
+<li><b>Isolement</b> : mégohmmètre (≥ 1 MΩ usuel BT), circuit consigné.</li>
+<li><b>DDR</b> : test mensuel usager + vérification sensibilité en maintenance.</li>
+<li><b>Serrages</b> : bornes, peignes, disjoncteurs — contrôle à la caméra IR.</li>
+<li><b>Thermographie</b> : en charge ≥ 30-40 % In — ΔT &gt; 10 K entre phases = anomalie.</li>
+<li>Essais : sélectivité, coupure, coordination des protections.</li></ul>
+<h5>3. Documents &amp; GMAO</h5>
+<ul><li>Registre de sécurité, historique des essais, schémas mis à jour après chaque modif.</li>
+<li>GMAO : équipement → dernière date → périodicité → <b>prochaine date auto</b>.</li>
+<li>Indicateurs : MTBF, MTTR, disponibilité, pannes/mois.</li></ul>
+<h5>4. Bonnes pratiques</h5>
+<ul><li>Fin d'intervention : test de remise en service, outils rangés, anomalies fichées avec délai + responsable.</li>
+</ul>
+</div></details>
+
+<div class="sec" style="margin-top:20px"><h2>💡 Astuces terrain (l'essentiel)</h2></div>
+<div class="astuces">
+<div class="atip"><b>🛡️ Règle des 3 P</b>Protection (consigner), Prudence (VAT + EPI), Personnel habilité. Sans les 3 : on n'intervient pas.</div>
+<div class="atip"><b>🔌 Test VAT en 3 temps</b>Tester sur source connue → mesurer sur l'ouvrage → retester sur source connue. Jamais un seul VAT en HT.</div>
+<div class="atip"><b>🟠 DDR : test mensuel</b>Le bouton test sur chaque différentiel, une fois par mois. S'il ne coupe plus → remplacer.</div>
+<div class="atip"><b>🛁 Salle de bain</b>V0 = TBTS 12 V uniquement. DDR 30 mA + liaison équipotentielle supplémentaire = obligatoires.</div>
+<div class="atip"><b>📏 Règle In ≤ Iz</b>Calibre disjoncteur ≤ intensité admissible du câble, et ≤ calibre amont. Pouv. coupure ≥ Ik.</div>
+<div class="atip"><b>📉 ΔU ≤ 3 % / 5 %</b>3 % pour l'éclairage, 5 % pour le reste. Sinon : augmenter la section ou réduire la longueur.</div>
+<div class="atip"><b>⚙️ Thermique moteur</b>Réglé au courant nominal du moteur (In), PAS au disjoncteur du tableau. Reset après surcharge.</div>
+<div class="atip"><b>🔌 Bobine contacteur</b>Toujours vérifier 230 V ou 400 V avant remplacement — même format, bobine différente = plus de marche.</div>
+<div class="atip"><b>🔗 Continuité de terre</b>Mesurer pour de vrai (≤ 1 Ω) : un tournevis et un œil ne valent pas une mesure.</div>
+<div class="atip"><b>🌡️ Thermographie</b>Charger à 30-40 % minimum. ΔT &gt; 10 K entre phases = point chaud → resserrage ou remplacement.</div>
+<div class="atip"><b>⚡ Sources multiples</b>Toujours chercher le retour : groupe, onduleur, batterie, panneaux PV, voisin. La consignation incomplète tue.</div>
+<div class="atip"><b>📋 Consignation 5 étapes</b>Séparer · Condamner · Identifier · VAT · Terre+CC (HT). Dans cet ordre, toujours.</div>
+<div class="atip"><b>🏷️ Étiquette = nom</b>Le cadenas et l'étiquette portent le nom de celui qui condamne. Personne d'autre ne touche.</div>
+<div class="atip"><b>👥 Jamais seul en HT</b>Binôme obligatoire, analyse de risques écrite, permis de travail si feu/espace confiné/hauteur.</div>
+<div class="atip"><b>💡 Prise par pièce</b>1 prise 16 A minimum par pièce de vie (2,5 mm² / 20 A), 1 circuit dédié pour la plaque.</div>
+<div class="atip"><b>🔍 Après intervention</b>Remise en service testée, VAT de fin, outils rangés, fiche remplie. Le chantier n'est pas fini avant ça.</div>
+</div>
 </div>
 
 <!-- SCHEMAS -->
@@ -561,6 +725,14 @@ Que souhaitez-vous calculer ou vérifier ?</div>
     <div class="result" id="sStatus" style="display:none"></div>
   </div>
   <div class="formcard">
+    <h3>🔊 Voix de l'agent IA</h3>
+    <div class="alert alert-b"><span class="ai">🗣️</span><div>Choisissez la voix française la plus naturelle pour votre appareil. Les voix « Google » ou « Neural » sont les plus réalistes.</div></div>
+    <div class="field"><label>Voix (français)</label><select id="sVoice" onchange="saveVoiceSel()"></select></div>
+    <button class="btn-ghost" style="width:100%" onclick="populateVoices()">🔄 Actualiser la liste des voix</button>
+    <button class="btn-ghost" style="margin-top:9px;width:100%" onclick="voiceOn=true;syncVoiceBtn();speak('Bonjour, ceci est un test de la voix sélectionnée. Section de câble pour trente-deux ampères en triphasé.')">▶️ Tester la voix</button>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:8px">Astuce : l'écran 🔆 dans le chat garde l'allumage pendant la lecture — la voix ne s'arrête plus quand l'écran se met en veille.</p>
+  </div>
+  <div class="formcard">
     <h3>🏢 Profil entreprise (pied de PDF)</h3>
     <div class="field"><label>Raison sociale</label><input id="profName" placeholder="Votre entreprise"></div>
     <div class="field"><label>SIRET / TVA</label><input id="profSiret"></div>
@@ -701,6 +873,10 @@ function homeSearch(){const q=document.getElementById('searchHome').value.trim()
 /* ===== CALCULS ===== */
 function calcCable(){const I=+document.getElementById('cI').value||0,L=+document.getElementById('cL').value||0,type=document.getElementById('cType').value,pose=document.getElementById('cPose').value;const sections=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];const table={B1:[13.5,18.5,24,31,42,56,73,92,110,140,170,200,230,270,310],B2:[13,17.5,23,29,39,52,68,86,104,130,160,190,220,260,300],C:[15,21,28,36,50,66,84,104,125,160,195,230,270,310,360]};let idx=table[pose].findIndex(v=>v>=I);if(idx<0)idx=sections.length-1;let S=sections[idx];let dU=type==='tri'?1.732*0.022*L*I/S:2*0.022*L*I/S;let U=type==='tri'?400:230;let pct=(dU/U*100).toFixed(2);document.getElementById('resCable').innerHTML=`Section minimale : <strong>${S} mm²</strong><br>Chute de tension estimée : <strong>${dU.toFixed(1)} V (${pct}%)</strong><br>Disjoncteur conseillé : ${I<=16?'16A':I<=20?'20A':I<=32?'32A':I<=40?'40A':I<=63?'63A':'à dimensionner'} — Courbe C/D selon usage.<br><span style="font-size:12px;color:var(--muted)">Vérifiez pouvoir de coupure et protection surcharges (NFC 15-100 §433).</span>`;}
 function calcPower(){const P=(+document.getElementById('pKW').value||0)*1000,U=+document.getElementById('pU').value,cos=+document.getElementById('pCos').value||0.85;const tri=U===400;const I=tri?P/(1.732*U*cos):P/(U*cos);const S=P/cos/1000;document.getElementById('resPower').innerHTML=`Intensité : <strong>${I.toFixed(1)} A</strong><br>Puissance apparente S : <strong>${S.toFixed(2)} kVA</strong><br>Disjoncteur : ${I<=16?'16A':I<=20?'20A':I<=32?'32A':I<=40?'40A':I<=63?'63A':'63A+'} — section à vérifier.`;}
+function calcBreaker(){const P=(+document.getElementById('bKW').value||0)*1000,U=+document.getElementById('bU').value,cos=+document.getElementById('bCos').value||0.85,use=document.getElementById('bUse').value;const tri=U===400;const I=tri?P/(1.732*U*cos):P/(U*cos);const std=[10,16,20,25,32,40,50,63,80,100,125,160,250];let In=null;for(const v of std){if(v>=I*1.25){In=v;break;}}if(!In)In=std[std.length-1];const courbe=use==='moteur'?'D (ou C si démarrage doux)':use==='eclairage'?'B ou C':'C (général)';const ddr=use==='sdb'?'30 mA OBLIGATOIRE (salle de bain §413) + liaison équipotentielle supplémentaire':use==='eclairage'?'30 mA recommandé (circuits en local humide/extérieur)':'30 mA recommandé — Type A si plaque/VE/lave-linge';document.getElementById('resBreak').innerHTML='Intensité de calcul : <strong>'+I.toFixed(1)+' A</strong><br>Calibre disjoncteur conseillé : <strong>'+In+' A</strong><br>Courbe : <strong>'+courbe+'</strong><br>DDR : '+ddr+'<br><span style="font-size:12px;color:var(--muted)">Vérifiez In ≤ Iz et pouvoir de coupure ≥ Ik (NFC 15-100 §433).</span>';}
+function calcLight(){const S=+document.getElementById('lS').value||0,W=+document.getElementById('lW').value||10,loc=document.getElementById('lLoc').value;const ratio=loc==='indus'?10:loc==='bureau'?8:6;const pts=Math.max(1,Math.ceil(S/ratio));const Ptot=pts*W;const I=Ptot/230;const disj=I<=10?10:I<=16?16:20;document.getElementById('resLight').innerHTML='Points lumineux conseillés : <strong>'+pts+'</strong> (1 point / '+ratio+' m²)<br>Puissance totale : <strong>'+Ptot+' W</strong> → I ≈ <strong>'+I.toFixed(1)+' A</strong><br>Disjoncteur éclairage : <strong>'+disj+' A</strong> courbe B<br>Section mini : 1,5 mm² — 1 prise 16 A par pièce de vie (§411).';}
+function calcEarth(){const sp=parseFloat(document.getElementById('tSp').value)||16;let se;if(sp<=16)se=sp/2;else if(sp<=35)se=16;else se=sp/2;const std=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];let seStd=se;for(const v of std){if(v>=se-0.001){seStd=v;break;}}document.getElementById('resEarth').innerHTML='Section phase : <strong>'+sp+' mm²</strong><br>Se mini (règle §542) : <strong>'+se+' mm²</strong> → en pratique : <strong>'+seStd+' mm²</strong><br>Résistance de terre : ≤ 100 Ω (domestique) / ≤ 50 Ω conseillé / ≤ 20 Ω industriel sensible<br>Liaison équipotentielle : 16 mm² min. + barre 10×2 mm en salle de bain.';}
+
 function calcDrop(){const S=+document.getElementById('dS').value||1,I=+document.getElementById('dI').value||0,L=+document.getElementById('dL').value||0;const dU=1.732*0.022*L*I/S;const pct=(dU/400*100).toFixed(2);document.getElementById('resDrop').innerHTML=`ΔU = <strong>${dU.toFixed(2)} V (${pct}%)</strong> triphasé 400V<br>${pct<=3?'✅ Conforme éclairage (≤3%)':pct<=5?'✅ Conforme autres (≤5%)':'⚠️ Dépasse — augmenter la section ou rapprocher la source.'}`;}
 
 /* ===== NORMES ===== */
@@ -757,16 +933,18 @@ let voiceOn=false,recog=null,recording=false;
 try{voiceOn=localStorage.getItem('elecpro_voice')==='1';}catch(e){}
 function syncVoiceBtn(){const b=document.getElementById('voiceToggle');if(!b)return;b.textContent=voiceOn?'🔊':'🔈';b.classList.toggle('on',voiceOn);}
 function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('elecpro_voice',voiceOn?'1':'0');}catch(e){}syncVoiceBtn();if(voiceOn){speak('Voix activée. Je lis désormais mes réponses à haute voix.');}else if(window.speechSynthesis){speechSynthesis.cancel();}}
-function speak(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const clean=String(t).replace(/<[^>]+>/g,' ').replace(/[•→✓✔]/g,' ').replace(/\s+/g,' ').trim().slice(0,700);const u=new SpeechSynthesisUtterance(clean);u.lang='fr-FR';u.rate=1.05;const fr=(speechSynthesis.getVoices()||[]).find(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));if(fr)u.voice=fr;speechSynthesis.speak(u);}catch(e){}}
+function populateVoices(){try{const sel=document.getElementById('sVoice');if(!sel||!window.speechSynthesis)return;const fr=(speechSynthesis.getVoices()||[]).filter(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));if(!fr.length)return;let saved='';try{saved=localStorage.getItem('elecpro_voicename')||'';}catch(e){}sel.innerHTML=fr.map(v=>'<option value="'+v.name+'"'+(v.name===saved?' selected':'')+'>'+v.name+'</option>').join('');if(!saved){try{localStorage.setItem('elecpro_voicename',fr[0].name);}catch(e){}}}catch(e){}}
+function saveVoiceSel(){try{const sel=document.getElementById('sVoice');if(sel)localStorage.setItem('elecpro_voicename',sel.value);}catch(e){}}
+function speak(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const clean=String(t).replace(/<[^>]+>/g,' ').replace(/[•→✓✔]/g,' ').replace(/\s+/g,' ').trim().slice(0,700);const u=new SpeechSynthesisUtterance(clean);u.lang='fr-FR';u.rate=1;u.pitch=1;const all=speechSynthesis.getVoices()||[];const fr=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));const saved=(function(){try{return localStorage.getItem('elecpro_voicename')||'';}catch(e){return '';}})();let pick=null;if(saved)pick=fr.find(v=>v.name===saved);if(!pick)pick=fr.find(v=>/wavenet|neural|google/i.test(v.name))||fr.find(v=>/samsung/i.test(v.name))||fr[0];if(pick)u.voice=pick;speaking=true;updateWake();u.onend=function(){speaking=false;updateWake();};u.onerror=function(){speaking=false;updateWake();};speechSynthesis.speak(u);}catch(e){speaking=false;}}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La reconnaissance vocale nécessite Chrome (Android) ou un navigateur compatible.');return;}if(recording&&recog){recog.stop();return;}try{recog=new SR();recog.lang='fr-FR';recog.interimResults=true;recog.maxAlternatives=1;recog.continuous=false;const btn=document.getElementById('micBtn');const inp=document.getElementById('chatInput');recog.onstart=()=>{recording=true;btn.classList.add('rec');inp.placeholder='🎤 Je vous écoute… parlez';};recog.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;inp.value=txt;};recog.onerror=e=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(e.error==='not-allowed')alert('Micro refusé : autorisez le micro pour Chrome dans les paramètres du téléphone.');else if(e.error==='no-speech')alert('Je n\'ai rien entendu — réessayez en parlant clairement.');};recog.onend=()=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(inp.value.trim())sendMsg();};recog.start();}catch(e){alert('Micro indisponible sur ce navigateur.');}}
 try{if(window.speechSynthesis)speechSynthesis.getVoices();syncVoiceBtn();}catch(e){}
 /* ===== CONVERSATION PERSISTANTE · ÉCRAN ALLUMÉ · ACCÈS RAPIDE IA ===== */
-let aiBusy=false,wakeLock=null,wakeOn=false;
+let aiBusy=false,wakeLock=null,wakeOn=false,speaking=false;
 try{wakeOn=localStorage.getItem('elecpro_wake')==='1';}catch(e){}
 function saveChat(){try{const msgs=[...document.querySelectorAll('#messages .msg')].map(m=>({u:m.classList.contains('user'),h:m.innerHTML}));localStorage.setItem('elecpro_chat',JSON.stringify(msgs.slice(-40)));}catch(e){}}
 function loadChat(){try{const raw=localStorage.getItem('elecpro_chat');if(!raw)return;const msgs=JSON.parse(raw);if(!msgs||!msgs.length)return;const box=document.getElementById('messages');box.innerHTML='';msgs.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.u?'user':'bot');d.innerHTML=m.h;box.appendChild(d);});box.scrollTop=box.scrollHeight;}catch(e){}}
 function clearChat(){if(!confirm('Effacer toute la discussion ?'))return;try{localStorage.removeItem('elecpro_chat');}catch(e){}document.getElementById('messages').innerHTML='<div class="msg bot">Discussion effacée 👋 Posez votre question — 🎙️ pour parler.</div>';}
-async function updateWake(){try{const b=document.getElementById('wakeToggle');if(b){b.textContent=wakeOn?'🔆':'💤';b.classList.toggle('on',wakeOn);}const need=wakeOn||aiBusy;if(need&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');}else if(!need&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
+async function updateWake(){try{const b=document.getElementById('wakeToggle');if(b){b.textContent=wakeOn?'🔆':'💤';b.classList.toggle('on',wakeOn);}const need=wakeOn||aiBusy||speaking;if(need&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');}else if(!need&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
 function toggleWake(){wakeOn=!wakeOn;try{localStorage.setItem('elecpro_wake',wakeOn?'1':'0');}catch(e){}updateWake();if(wakeOn)alert('✅ Écran gardé allumé tant que l\'app est ouverte (idéal terrain + voix).');}
 async function quickVoice(){if(!document.getElementById('page-ia').classList.contains('active'))go('ia');await new Promise(r=>setTimeout(r,350));startVoice();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(wakeOn||aiBusy))updateWake();});
@@ -846,6 +1024,7 @@ function lockPress(d){if(d==='C'){pinBuf='';}else if(d==='⌫'){pinBuf=pinBuf.sl
 document.getElementById('dDate').value=today();document.getElementById('cDate').value=today();document.getElementById('gDern').value=today();
 addLine();calcTotal();
 refreshIaBadge();updateDashboard();loadChat();updateWake();
+try{if(window.speechSynthesis){speechSynthesis.onvoiceschanged=populateVoices;populateVoices();}}catch(e){}
 try{if(/Android Wear|Wear OS|SM-R\d{3,}/i.test(navigator.userAgent)){document.body.classList.add('watch');localStorage.setItem('elecpro_watch','1');}}catch(e){}
 // profil
 const prof=load('elecpro_profil',{});document.getElementById('profName').value=prof.name||'';document.getElementById('profSiret').value=prof.siret||'';document.getElementById('profContact').value=prof.contact||'';
