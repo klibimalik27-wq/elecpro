@@ -1632,7 +1632,7 @@ const prof=load('elecpro_profil',{});document.getElementById('profName').value=p
 if(localStorage.getItem('elecpro_watch')==='1'){document.body.classList.add('watch');document.getElementById('watchBtn').textContent='Désactiver le mode montre';}
 // lock
 if(localStorage.getItem('elecpro_pin')){document.getElementById('lockOverlay').classList.add('on');}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw){nw.addEventListener('statechange',()=>{if(nw.state==='activated'&&!navigator.serviceWorker.controller){}if(nw.state==='activated'){setTimeout(()=>location.reload(),400);}});}});setInterval(()=>reg.update().catch(()=>{}),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});}).catch(()=>{});});}
 </script>
 <button class="fab" id="fabMic" onclick="quickVoice()" title="Parler à l'IA (partout dans l'app)">🎙️</button>
 </body>
