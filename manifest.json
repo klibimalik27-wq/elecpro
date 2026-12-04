@@ -1,0 +1,21 @@
+{
+  "name": "ElecPro — Technicien Électricité Pro",
+  "short_name": "ElecPro",
+  "description": "Application pro pour technicien supérieur en électricité industrielle, maintenance et domestique. Agent IA NFC 15-100 / NFC 18-510, calculateurs, schémas, devis, carnet, GMAO, inventaire.",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#FF6B00",
+  "lang": "fr",
+  "categories": ["business", "tools", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-384.png", "sizes": "384x384", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
