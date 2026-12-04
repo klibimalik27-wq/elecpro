@@ -1,5 +1,5 @@
 // ElecPro Service Worker — fonctionnement hors-ligne (terrain)
-const CACHE = 'elecpro-v5';
+const CACHE = 'elecpro-v6';
 const FILES = ['index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-384.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-384.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
