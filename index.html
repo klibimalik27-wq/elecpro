@@ -78,6 +78,15 @@ a{color:inherit;text-decoration:none}
 .msg.user{background:linear-gradient(135deg,#FF8F00,#FF6B00);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
 .msg b{color:var(--yellow)}
 .msg-meta{align-self:flex-start;font-size:10px;color:var(--muted);opacity:.7;margin:-6px 0 4px 6px}
+.fab{position:fixed;right:14px;bottom:84px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#FF8F00,#FF6B00);color:#fff;font-size:26px;border:none;box-shadow:0 6px 18px rgba(255,107,0,.45);z-index:60;cursor:pointer;display:grid;place-items:center}
+.fab:active{transform:scale(.93)}
+.voice-cta{width:100%;margin-top:10px;min-height:60px;font-size:16.5px;font-weight:800;background:linear-gradient(135deg,#FF8F00,#FF6B00);border:none;color:#fff;border-radius:16px;cursor:pointer;box-shadow:0 6px 16px rgba(255,107,0,.35);letter-spacing:.2px}
+.voice-cta:active{transform:scale(.98)}
+body.watch .fab{bottom:104px;width:66px;height:66px;font-size:32px}
+body.watch .msg{font-size:15.5px;max-width:94%;line-height:1.6}
+body.watch .chatbox{height:80vh;max-height:80vh}
+body.watch .voice-cta{min-height:66px;font-size:18px}
+body.watch .hero-btns .btn{min-height:58px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-top:1px solid var(--line)}
 .chip{white-space:nowrap;background:var(--card2);border:1px solid var(--line);padding:8px 13px;border-radius:20px;font-size:12px;cursor:pointer;color:var(--soft);font-weight:600}
 .chip:active{background:rgba(255,107,0,.15)}
@@ -203,6 +212,7 @@ body.watch .ql p{display:none}
     <h2>Bonjour Technicien,<br>prêt pour le terrain ?</h2>
     <p>Assistant IA spécialisé <b>NFC 15-100</b> & <b>NFC 18-510</b>, calculateurs, schémas, devis, GMAO — optimisé Galaxy Watch Ultra 2.</p>
     <div class="hero-btns"><button class="btn" onclick="go('ia')">🤖 Demander à l'IA</button><button class="btn btn-dark" onclick="go('calculs')">🧮 Calculateurs</button></div>
+    <button class="voice-cta" onclick="quickVoice()">🎙️ Parler à l'IA — une question, une réponse</button>
   </div>
 
   <div class="search-card">
@@ -240,7 +250,7 @@ body.watch .ql p{display:none}
   <div class="chatbox">
     <div class="chat-head"><div class="avatar">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-    </div><div><h3>Agent ElecPro IA</h3><p><span class="dot"></span> En ligne — répond en secondes</p></div><button class="voicetoggle" id="voiceToggle" onclick="toggleVoice()" title="Lecture vocale des réponses">🔈</button></div>
+    </div><div><h3>Agent ElecPro IA</h3><p><span class="dot"></span> En ligne — répond en secondes</p></div><button class="voicetoggle" id="voiceToggle" onclick="toggleVoice()" title="Lecture vocale des réponses">🔈</button><button class="voicetoggle" id="wakeToggle" onclick="toggleWake()" title="Garder l'écran allumé pendant l'IA et la voix">💤</button><button class="voicetoggle" onclick="clearChat()" title="Effacer la discussion">🗑</button></div>
     <div class="messages" id="messages">
       <div class="msg bot">Bonjour 👋 Je suis votre assistant technique.
 
@@ -741,7 +751,7 @@ async function callAI(q){const messages=[{role:'system',content:SYS}].concat(get
  const el=document.getElementById('typing');
  for(let attempt=0;attempt<2;attempt++){try{const res=await freeAI(messages);if(res.text)return res.text;if(res.retry&&attempt===0){for(let s=res.retry;s>0;s--){if(el)el.textContent='⏳ IA en recharge… '+s+' s (limite gratuite)';await new Promise(r=>setTimeout(r,1000));}continue;}}catch(e){break;}}
  return null;}
-async function sendMsg(){const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt)return;const box=document.getElementById('messages');box.innerHTML+=`<div class="msg user">${txt}</div>`;inp.value='';box.scrollTop=box.scrollHeight;document.getElementById('typing').textContent='🤖 ElecPro analyse la conversation…';const api=await callAI(txt);document.getElementById('typing').textContent='';let reply,meta;if(api){reply=api.replace(/</g,'&lt;');meta='🌐 ElecPro IA · mémoire de la discussion active';}else{reply=findAnswer(txt);meta='🔌 Hors-ligne · base locale — vérifiez votre connexion pour l\'IA complète';}box.innerHTML+=`<div class="msg bot">${reply}</div><div class="msg-meta">${meta}</div>`;box.scrollTop=box.scrollHeight;if(voiceOn)speak(reply);}
+async function sendMsg(){const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt)return;aiBusy=true;updateWake();const box=document.getElementById('messages');box.innerHTML+=`<div class="msg user">${txt}</div>`;inp.value='';box.scrollTop=box.scrollHeight;document.getElementById('typing').textContent='🤖 ElecPro analyse la conversation…';const api=await callAI(txt);document.getElementById('typing').textContent='';let reply,meta;if(api){reply=api.replace(/</g,'&lt;');meta='🌐 ElecPro IA · mémoire de la discussion active';}else{reply=findAnswer(txt);meta='🔌 Hors-ligne · base locale — vérifiez votre connexion pour l\'IA complète';}box.innerHTML+=`<div class="msg bot">${reply}</div><div class="msg-meta">${meta}</div>`;box.scrollTop=box.scrollHeight;saveChat();if(voiceOn)speak(reply);aiBusy=false;updateWake();}
 /* ===== VOIX : micro (reconnaissance fr-FR) + lecture des réponses (TTS) ===== */
 let voiceOn=false,recog=null,recording=false;
 try{voiceOn=localStorage.getItem('elecpro_voice')==='1';}catch(e){}
@@ -750,6 +760,16 @@ function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('elecpro_voice'
 function speak(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const clean=String(t).replace(/<[^>]+>/g,' ').replace(/[•→✓✔]/g,' ').replace(/\s+/g,' ').trim().slice(0,700);const u=new SpeechSynthesisUtterance(clean);u.lang='fr-FR';u.rate=1.05;const fr=(speechSynthesis.getVoices()||[]).find(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));if(fr)u.voice=fr;speechSynthesis.speak(u);}catch(e){}}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('La reconnaissance vocale nécessite Chrome (Android) ou un navigateur compatible.');return;}if(recording&&recog){recog.stop();return;}try{recog=new SR();recog.lang='fr-FR';recog.interimResults=true;recog.maxAlternatives=1;recog.continuous=false;const btn=document.getElementById('micBtn');const inp=document.getElementById('chatInput');recog.onstart=()=>{recording=true;btn.classList.add('rec');inp.placeholder='🎤 Je vous écoute… parlez';};recog.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;inp.value=txt;};recog.onerror=e=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(e.error==='not-allowed')alert('Micro refusé : autorisez le micro pour Chrome dans les paramètres du téléphone.');else if(e.error==='no-speech')alert('Je n\'ai rien entendu — réessayez en parlant clairement.');};recog.onend=()=>{recording=false;btn.classList.remove('rec');inp.placeholder='Ex: section câble 32A… ou tapez 🎙️ pour parler';if(inp.value.trim())sendMsg();};recog.start();}catch(e){alert('Micro indisponible sur ce navigateur.');}}
 try{if(window.speechSynthesis)speechSynthesis.getVoices();syncVoiceBtn();}catch(e){}
+/* ===== CONVERSATION PERSISTANTE · ÉCRAN ALLUMÉ · ACCÈS RAPIDE IA ===== */
+let aiBusy=false,wakeLock=null,wakeOn=false;
+try{wakeOn=localStorage.getItem('elecpro_wake')==='1';}catch(e){}
+function saveChat(){try{const msgs=[...document.querySelectorAll('#messages .msg')].map(m=>({u:m.classList.contains('user'),h:m.innerHTML}));localStorage.setItem('elecpro_chat',JSON.stringify(msgs.slice(-40)));}catch(e){}}
+function loadChat(){try{const raw=localStorage.getItem('elecpro_chat');if(!raw)return;const msgs=JSON.parse(raw);if(!msgs||!msgs.length)return;const box=document.getElementById('messages');box.innerHTML='';msgs.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.u?'user':'bot');d.innerHTML=m.h;box.appendChild(d);});box.scrollTop=box.scrollHeight;}catch(e){}}
+function clearChat(){if(!confirm('Effacer toute la discussion ?'))return;try{localStorage.removeItem('elecpro_chat');}catch(e){}document.getElementById('messages').innerHTML='<div class="msg bot">Discussion effacée 👋 Posez votre question — 🎙️ pour parler.</div>';}
+async function updateWake(){try{const b=document.getElementById('wakeToggle');if(b){b.textContent=wakeOn?'🔆':'💤';b.classList.toggle('on',wakeOn);}const need=wakeOn||aiBusy;if(need&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');}else if(!need&&wakeLock){await wakeLock.release();wakeLock=null;}}catch(e){}}
+function toggleWake(){wakeOn=!wakeOn;try{localStorage.setItem('elecpro_wake',wakeOn?'1':'0');}catch(e){}updateWake();if(wakeOn)alert('✅ Écran gardé allumé tant que l\'app est ouverte (idéal terrain + voix).');}
+async function quickVoice(){if(!document.getElementById('page-ia').classList.contains('active'))go('ia');await new Promise(r=>setTimeout(r,350));startVoice();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(wakeOn||aiBusy))updateWake();});
 async function testApi(){const s=document.getElementById('sStatus');s.style.display='block';s.className='result';s.innerHTML='⏳ Test de l\'IA en ligne…';const r=await callAI('Réponds simplement : OK');if(r){s.innerHTML='✅ IA opérationnelle — '+((localStorage.getItem('elecpro_apikey'))?'votre clé API':'gratuit, sans clé')+'.<br><span style="font-size:12px;color:var(--muted)">« '+r.replace(/</g,'&lt;').slice(0,90)+' »</span>';}else{s.innerHTML='❌ Échec — vérifiez votre connexion internet.';}}
 
 /* ===== DEVIS ===== */
@@ -825,7 +845,8 @@ function lockPress(d){if(d==='C'){pinBuf='';}else if(d==='⌫'){pinBuf=pinBuf.sl
 /* ===== INIT ===== */
 document.getElementById('dDate').value=today();document.getElementById('cDate').value=today();document.getElementById('gDern').value=today();
 addLine();calcTotal();
-refreshIaBadge();updateDashboard();
+refreshIaBadge();updateDashboard();loadChat();updateWake();
+try{if(/Android Wear|Wear OS|SM-R\d{3,}/i.test(navigator.userAgent)){document.body.classList.add('watch');localStorage.setItem('elecpro_watch','1');}}catch(e){}
 // profil
 const prof=load('elecpro_profil',{});document.getElementById('profName').value=prof.name||'';document.getElementById('profSiret').value=prof.siret||'';document.getElementById('profContact').value=prof.contact||'';
 // watch mode
@@ -834,5 +855,6 @@ if(localStorage.getItem('elecpro_watch')==='1'){document.body.classList.add('wat
 if(localStorage.getItem('elecpro_pin')){document.getElementById('lockOverlay').classList.add('on');}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
+<button class="fab" id="fabMic" onclick="quickVoice()" title="Parler à l'IA (partout dans l'app)">🎙️</button>
 </body>
 </html>
